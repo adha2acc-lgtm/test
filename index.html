@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYMPHONY — Self-Checkout (Demo)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- 1. WELCOME -->
+  <section id="s-welcome" class="screen dark active" aria-label="Welcome">
+    <div class="welcome-center">
+      <svg class="wave" viewBox="0 0 120 40" aria-hidden="true">
+        <rect x="4"  y="15" width="4" height="10" rx="2"/><rect x="16" y="9"  width="4" height="22" rx="2"/>
+        <rect x="28" y="3"  width="4" height="34" rx="2"/><rect x="40" y="11" width="4" height="18" rx="2"/>
+        <rect x="52" y="6"  width="4" height="28" rx="2"/><rect x="64" y="12" width="4" height="16" rx="2"/>
+        <rect x="76" y="2"  width="4" height="36" rx="2"/><rect x="88" y="10" width="4" height="20" rx="2"/>
+        <rect x="100" y="16" width="4" height="8" rx="2"/><rect x="112" y="18" width="4" height="4" rx="2"/>
+      </svg>
+      <h1 class="wordmark">SYMPHONY</h1>
+      <p id="welcomeSub" class="subtitle">SELF-CHECKOUT</p>
+      <button id="btnCheckout" class="btn btn-light btn-xl">CHECK OUT</button>
+    </div>
+    <div class="welcome-foot">
+      <span class="demo-badge on-dark">DEMO MODE · SIMULATED PAYMENTS</span>
+      <button id="btnManage" class="manage-link">MANAGE</button>
+    </div>
+  </section>
+
+  <!-- ADMIN PIN -->
+  <section id="s-pin" class="screen center" aria-label="Administrator PIN">
+    <form id="pinForm" class="panel narrow" autocomplete="off">
+      <h2>Administrator</h2>
+      <label for="pinInput">Enter PIN</label>
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+      <p id="pinError" class="error" role="alert"></p>
+      <div class="row">
+        <button type="button" id="pinCancel" class="btn btn-ghost">Cancel</button>
+        <button type="submit" class="btn btn-primary">Enter</button>
+      </div>
+      <p class="muted small">Demo only: a browser-side PIN is not secure authentication.</p>
+    </form>
+  </section>
+
+  <!-- 2. SCAN -->
+  <section id="s-scan" class="screen" aria-label="Scan items">
+    <header class="topbar">
+      <button id="scanCancel" class="btn btn-ghost">Cancel</button>
+      <div class="brand-sm">SYMPHONY</div>
+      <span class="demo-badge">DEMO MODE</span>
+    </header>
+    <div class="scan-layout">
+      <div class="scan-left">
+        <label for="codeInput" class="lbl">Product code</label>
+        <div class="input-row">
+          <input id="codeInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Scan or type code, press Enter">
+          <button type="button" id="btnSearch" class="btn btn-primary">Search Code</button>
+          <button type="button" id="btnCamera" class="btn btn-ghost">Camera</button>
+        </div>
+        <div id="lookupResult" aria-live="polite"></div>
+      </div>
+      <div class="scan-right">
+        <div id="basketBody"></div>
+        <div class="totals">
+          <div><span class="muted">ITEMS</span> <strong id="totQty">0</strong></div>
+          <div class="grand"><span>TOTAL</span> <strong id="totPrice">RM0.00</strong></div>
+        </div>
+        <button id="btnPay" class="btn btn-primary btn-xl" disabled>PAY</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PAYMENT SELECTION -->
+  <section id="s-pay" class="screen" aria-label="Payment">
+    <header class="topbar">
+      <button id="payBack" class="btn btn-ghost">Back</button>
+      <div class="brand-sm">SYMPHONY</div>
+      <span class="demo-badge">DEMO MODE</span>
+    </header>
+    <div class="container">
+      <div class="due"><span class="muted">TOTAL PAYABLE</span><strong id="payTotal">RM0.00</strong></div>
+      <div id="methodGrid" class="method-grid"></div>
+      <div id="methodPanel" class="method-panel"></div>
+      <button id="btnConfirmPay" class="btn btn-primary btn-xl">PAY</button>
+      <p class="muted small center-text">Demo payment: no real money, cards or accounts are used.</p>
+    </div>
+  </section>
+
+  <!-- 4. PROCESSING -->
+  <section id="s-processing" class="screen center" aria-label="Processing">
+    <div class="panel narrow center-text">
+      <div class="spinner" aria-hidden="true"></div>
+      <h2>PROCESSING PAYMENT</h2>
+      <p id="procMethod" class="muted"></p>
+      <p id="procTotal" class="big"></p>
+      <p class="muted">Please wait…</p>
+      <span class="demo-badge">DEMO MODE</span>
+    </div>
+  </section>
+
+  <!-- 5. SUCCESS -->
+  <section id="s-success" class="screen" aria-label="Payment successful">
+    <div class="container narrow-c center-text">
+      <svg class="check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg>
+      <h2>PAYMENT SUCCESSFUL</h2>
+      <div id="successReceipt"></div>
+      <div class="row">
+        <button id="btnPrintSuccess" class="btn btn-ghost">Print Receipt</button>
+        <button id="btnSuccessBack" class="btn btn-primary btn-xl">BACK</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. FAILED -->
+  <section id="s-failed" class="screen center" aria-label="Payment failed">
+    <div class="panel narrow center-text">
+      <svg class="cross" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M17 17l18 18M35 17L17 35"/></svg>
+      <h2>PAYMENT FAILED</h2>
+      <p id="failReason" class="error"></p>
+      <p id="failMethod" class="muted"></p>
+      <p id="failTotal" class="big"></p>
+      <p class="muted small">Your basket has been kept. You have not been charged.</p>
+      <div class="row">
+        <button id="btnFailCancel" class="btn btn-ghost">CANCEL</button>
+        <button id="btnPayAgain" class="btn btn-primary">PAY AGAIN</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANAGE -->
+  <section id="s-manage" class="screen" aria-label="Manage">
+    <header class="topbar">
+      <div class="brand-sm">SYMPHONY · MANAGE</div>
+      <span class="demo-badge">DEMO MODE</span>
+      <button id="btnLogout" class="btn btn-ghost">Exit Manage</button>
+    </header>
+    <div class="manage-wrap">
+      <nav id="manageTabs" class="tabs" aria-label="Manage sections">
+        <button data-tab="products">Products</button>
+        <button data-tab="cards">Prepaid Cards</button>
+        <button data-tab="transactions">Transactions</button>
+        <button data-tab="payment">Payment Settings</button>
+        <button data-tab="general">General Settings</button>
+      </nav>
+      <div class="notice">DEMO MODE — all payments are simulated. The browser-only PIN and LocalStorage data are for a local prototype only and are not secure.</div>
+      <div id="manageBody"></div>
+    </div>
+  </section>
+
+</main>
+
+<div id="modal" class="overlay" hidden><div id="modalBox" class="modal-box" role="dialog" aria-modal="true"></div></div>
+<div id="confirm" class="overlay top" hidden>
+  <div class="modal-box small-box" role="alertdialog" aria-modal="true">
+    <p id="confirmMsg"></p>
+    <div class="row end"><button id="confirmNo" class="btn btn-ghost">Cancel</button><button id="confirmOk" class="btn btn-primary">Confirm</button></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+<script src="script.js"></script>
+</body>
+</html>
